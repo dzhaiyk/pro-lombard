@@ -2,52 +2,140 @@ let currentLang = 'ru';
 let texts = {};
 let rates = {};
 
-// Загрузка текстов и расценок
 async function loadData() {
-    texts.ru = await fetch('data/ru.json').then(res => res.json());
-    texts.kz = await fetch('data/kz.json').then(res => res.json());
-    rates = await fetch('data/rates.json').then(res => res.json());
-    switchLang(currentLang);
+    try {
+        const [ru, kz, loadedRates] = await Promise.all([
+            fetch('data/ru.json').then(res => res.json()),
+            fetch('data/kz.json').then(res => res.json()),
+            fetch('data/rates.json').then(res => res.json())
+        ]);
+
+        texts = { ru, kz };
+        rates = loadedRates;
+        switchLang(currentLang);
+        document.body.classList.add('is-ready');
+    } catch (error) {
+        console.error('Unable to load site data:', error);
+        document.body.classList.add('has-load-error');
+    }
+}
+
+function getLocalizedText(key) {
+    return texts[currentLang]?.[key] || texts.ru?.[key] || '';
+}
+
+function updateLanguageSwitch() {
+    document.querySelectorAll('[data-lang]').forEach(button => {
+        const isActive = button.dataset.lang === currentLang;
+        button.classList.toggle('is-active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+    });
+
+    document.documentElement.lang = currentLang === 'kz' ? 'kk' : 'ru';
+}
+
+function createIcon(className) {
+    const icon = document.createElement('i');
+    icon.className = className;
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
+}
+
+function renderBranches(branches) {
+    const branchesList = document.getElementById('branches-list');
+    branchesList.replaceChildren();
+    branchesList.classList.toggle('is-empty', branches.length === 0);
+    branchesList.setAttribute('aria-busy', 'false');
+
+    branches.forEach(branch => {
+        const item = document.createElement('li');
+        item.className = 'branch-card';
+
+        const icon = createIcon('fas fa-map-marker-alt branch-card__icon');
+        const details = document.createElement('div');
+        details.className = 'branch-card__details';
+
+        const address = document.createElement('span');
+        address.className = 'branch-card__address';
+        address.textContent = branch.address;
+
+        const hours = document.createElement('span');
+        hours.className = 'branch-card__hours';
+        hours.textContent = branch.hours;
+
+        const mapLink = document.createElement('a');
+        mapLink.className = 'branch-card__map-link';
+        mapLink.href = branch.gis_link;
+        mapLink.textContent = '2GIS';
+
+        details.append(address, hours);
+        item.append(icon, details, mapLink);
+        branchesList.appendChild(item);
+    });
+}
+
+function renderDocuments(documents) {
+    const docsList = document.getElementById('documents');
+    docsList.replaceChildren();
+    docsList.classList.toggle('is-empty', documents.length === 0);
+    docsList.setAttribute('aria-busy', 'false');
+
+    documents.forEach(doc => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'document-link';
+        link.href = `/uploads/${doc.file}`;
+
+        const icon = createIcon('far fa-file-lines');
+        const name = document.createElement('span');
+        name.textContent = doc.name;
+        const arrow = createIcon('fas fa-arrow-up-right-from-square');
+
+        link.append(icon, name, arrow);
+        item.appendChild(link);
+        docsList.appendChild(item);
+    });
 }
 
 function switchLang(lang) {
-    currentLang = lang;
-    document.querySelectorAll('[data-key]').forEach(el => {
-        const key = el.getAttribute('data-key');
-        el.innerHTML = texts[lang][key] || texts['ru'][key]; // Fallback to RU
+    if (!texts.ru) return;
+
+    currentLang = texts[lang] ? lang : 'ru';
+    document.querySelectorAll('[data-key]').forEach(element => {
+        const key = element.getAttribute('data-key');
+        element.innerHTML = getLocalizedText(key);
     });
-    // Обновить список филиалов
-    const branchesList = document.getElementById('branches-list');
-    branchesList.innerHTML = '';
-    texts[lang].branches.forEach(branch => {
-        const li = document.createElement('li');
-        li.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${branch.address} (${branch.hours}) <a href="${branch.gis_link}">2GIS</a>`;
-        branchesList.appendChild(li);
-    });
-    // Обновить документы
-    const docsList = document.getElementById('documents');
-    docsList.innerHTML = '';
-    texts[lang].documents.forEach(doc => {
-        const li = document.createElement('li');
-        li.innerHTML = `<a href="/uploads/${doc.file}">${doc.name}</a>`;
-        docsList.appendChild(li);
-    });
+
+    renderBranches(texts[currentLang].branches || []);
+    renderDocuments(texts[currentLang].documents || []);
+    updateLanguageSwitch();
+}
+
+function setCalculatorResult(message, state) {
+    const result = document.getElementById('result');
+    result.textContent = message;
+    result.dataset.state = state;
 }
 
 function calculateLoan() {
     const proba = document.getElementById('proba').value;
     const weight = parseFloat(document.getElementById('weight').value);
-    const days = parseInt(document.getElementById('days').value);
+    const days = parseInt(document.getElementById('days').value, 10);
+
     if (isNaN(weight) || isNaN(days)) {
-        document.getElementById('result').innerText = texts[currentLang].error || 'Ошибка ввода.';
+        setCalculatorResult(getLocalizedText('error') || 'Ошибка ввода.', 'error');
         return;
     }
+
     const rate = rates[proba] || 0;
     const percent = rates.percent || 0.3;
     const summa = rate * weight;
     const komissiya = summa * (percent / 100) * days;
     const vozvrat = summa + komissiya;
-    document.getElementById('result').innerText = `${texts[currentLang].loan_sum || 'Сумма займа'}: ${summa} тг. ${texts[currentLang].return_sum || 'К возврату'}: ${vozvrat} тг.`;
+    const loanLabel = getLocalizedText('loan_sum') || 'Сумма займа';
+    const returnLabel = getLocalizedText('return_sum') || 'К возврату';
+
+    setCalculatorResult(`${loanLabel}: ${summa} тг. ${returnLabel}: ${vozvrat} тг.`, 'success');
 }
 
 window.onload = loadData;

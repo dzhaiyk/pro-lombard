@@ -5,7 +5,6 @@
     "service_phones": "Телефондар",
     "service_laptops": "Ноутбуктер",
     "conditions": "Шарттар: 21 жастан бастап.",
-    // ... Остальное аналогично, переведите
     "branches": [],
     "documents": []
 }

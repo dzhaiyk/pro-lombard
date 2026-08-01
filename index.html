@@ -1,76 +1,96 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Pro-Lombard - сеть ломбардов в Астане. Залог золота, техники. Правила, договоры, отчеты.">
     <meta name="keywords" content="ломбард Астана, залог золота Астана, залог техники Астана, купить золото Астана">
+    <meta name="theme-color" content="#1c1b18">
     <title>Pro-Lombard - Сеть ломбардов в Астане</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header>
-        <h1>Pro-Lombard</h1>
-        <div id="lang-switch">
-            <button onclick="switchLang('ru')">RU</button>
-            <button onclick="switchLang('kz')">KZ</button>
+    <header class="site-header">
+        <div class="header-inner">
+            <h1 class="site-brand">Pro-Lombard</h1>
+            <div id="lang-switch" class="language-switch" role="group" aria-label="Выбор языка">
+                <button class="language-switch__button is-active" type="button" data-lang="ru" aria-pressed="true" onclick="switchLang('ru')">RU</button>
+                <button class="language-switch__button" type="button" data-lang="kz" aria-pressed="false" onclick="switchLang('kz')">KZ</button>
+            </div>
         </div>
     </header>
 
-    <section id="info">
-        <h2 data-key="about_title">О нас</h2>
-        <p data-key="about_text">Сеть из 8 филиалов в Астане. Лицензия: [укажите]. Мы принимаем в залог: </p>
-        <ul>
-            <li><i class="fas fa-ring"></i> <span data-key="service_gold">Золотые изделия</span></li>
-            <li><i class="fas fa-mobile-alt"></i> <span data-key="service_phones">Телефоны</span></li>
-            <li><i class="fas fa-laptop"></i> <span data-key="service_laptops">Ноутбуки</span></li>
-        </ul>
-        <p data-key="conditions">Условия: Возраст от 21 года.</p>
-    </section>
+    <main class="site-main">
+        <div class="hero-grid">
+            <section id="info" class="intro-panel" aria-labelledby="about-title">
+                <h2 id="about-title" class="section-title" data-key="about_title">О нас</h2>
+                <p class="intro-panel__lead" data-key="about_text">Сеть из 8 филиалов в Астане. Лицензия: [укажите]. Мы принимаем в залог:</p>
+                <ul class="services-list">
+                    <li class="service-item"><i class="fas fa-ring" aria-hidden="true"></i><span data-key="service_gold">Золотые изделия</span></li>
+                    <li class="service-item"><i class="fas fa-mobile-alt" aria-hidden="true"></i><span data-key="service_phones">Телефоны</span></li>
+                    <li class="service-item"><i class="fas fa-laptop" aria-hidden="true"></i><span data-key="service_laptops">Ноутбуки</span></li>
+                </ul>
+                <p class="eligibility" data-key="conditions">Условия: Возраст от 21 года.</p>
+            </section>
 
-    <section id="branches">
-        <h2 data-key="branches_title">Филиалы</h2>
-        <ul id="branches-list">
-            <!-- Заполните в data/ru.json, пример: -->
-            <!-- <li><i class="fas fa-map-marker-alt"></i> Адрес 1: [режим] <a href="https://2gis.kz/astana/search/адрес">2GIS</a></li> -->
-        </ul>
-    </section>
+            <section id="calculator" class="calculator-panel" aria-labelledby="calculator-title">
+                <h2 id="calculator-title" class="section-title" data-key="calculator_title">Калькулятор займа</h2>
+                <form class="calculator-form" novalidate>
+                    <div class="field">
+                        <label for="proba" data-key="proba_label">Проба:</label>
+                        <select id="proba">
+                            <option value="585">585</option>
+                            <option value="750">750</option>
+                            <option value="lom">Лом</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="weight" data-key="weight_label">Вес (гр):</label>
+                        <input type="number" id="weight" inputmode="decimal" placeholder="5">
+                    </div>
+                    <div class="field">
+                        <label for="days" data-key="days_label">Дни:</label>
+                        <input type="number" id="days" inputmode="numeric" placeholder="10">
+                    </div>
+                    <button class="button button--primary" type="button" onclick="calculateLoan()">Рассчитать</button>
+                </form>
+                <p id="result" class="calculator-result" aria-live="polite" aria-atomic="true" data-state="idle"></p>
+            </section>
+        </div>
 
-    <section id="calculator">
-        <h2 data-key="calculator_title">Калькулятор займа</h2>
-        <form>
-            <label data-key="proba_label">Проба:</label>
-            <select id="proba">
-                <option value="585">585</option>
-                <option value="750">750</option>
-                <option value="lom">Лом</option>
-            </select>
-            <label data-key="weight_label">Вес (гр):</label>
-            <input type="number" id="weight" placeholder="5">
-            <label data-key="days_label">Дни:</label>
-            <input type="number" id="days" placeholder="10">
-            <button type="button" onclick="calculateLoan()">Рассчитать</button>
-        </form>
-        <p id="result"></p>
-    </section>
+        <section id="branches" class="content-section branches-section" aria-labelledby="branches-title">
+            <h2 id="branches-title" class="section-title" data-key="branches_title">Филиалы</h2>
+            <ul id="branches-list" class="branch-list" aria-live="polite" aria-busy="true">
+                <li class="loading-card" aria-hidden="true"><span></span><span></span><span></span></li>
+                <li class="loading-card" aria-hidden="true"><span></span><span></span><span></span></li>
+            </ul>
+        </section>
 
-    <section id="rules">
-        <h2 data-key="rules_title">Правила и документы</h2>
-        <p data-key="rules_text">Правила выдачи займов, условия.</p>
-        <ul id="documents">
-            <!-- Ссылки на PDF из uploads, заполните в CMS -->
-        </ul>
-    </section>
+        <div class="lower-grid">
+            <section id="rules" class="content-section rules-section" aria-labelledby="rules-title">
+                <h2 id="rules-title" class="section-title" data-key="rules_title">Правила и документы</h2>
+                <p class="section-copy" data-key="rules_text">Правила выдачи займов, условия.</p>
+                <ul id="documents" class="document-list" aria-live="polite" aria-busy="true">
+                    <li class="loading-document" aria-hidden="true"><span></span><span></span></li>
+                    <li class="loading-document" aria-hidden="true"><span></span><span></span></li>
+                </ul>
+            </section>
 
-    <section id="contacts">
-        <h2 data-key="contacts_title">Контакты</h2>
-        <p><i class="fas fa-phone"></i> <span data-key="phone">[Номер телефона]</span></p>
-        <p><i class="fab fa-whatsapp"></i> <a href="https://wa.me/+7[ваш номер]" data-key="whatsapp">Написать в WhatsApp</a></p>
-    </section>
+            <section id="contacts" class="content-section contacts-section" aria-labelledby="contacts-title">
+                <h2 id="contacts-title" class="section-title" data-key="contacts_title">Контакты</h2>
+                <div class="contact-list">
+                    <p class="contact-item"><i class="fas fa-phone" aria-hidden="true"></i><span data-key="phone">[Номер телефона]</span></p>
+                    <p class="contact-item contact-item--whatsapp"><i class="fab fa-whatsapp" aria-hidden="true"></i><a href="https://wa.me/+7[ваш номер]" data-key="whatsapp">Написать в WhatsApp</a></p>
+                </div>
+            </section>
+        </div>
+    </main>
 
-    <footer>
+    <footer class="site-footer">
         <p>&copy; 2025 Pro-Lombard. Все права защищены.</p>
     </footer>
 

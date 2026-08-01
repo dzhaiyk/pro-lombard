@@ -1,0 +1,6 @@
+2026-08-01
+
+- Rebuilt the public page around a calculator-led hero composition.
+- Added the documented color, type, spacing, radius, and interaction tokens.
+- Implemented responsive service, branch, document, contact, loading, focus, and reduced-motion states.
+- Preserved all existing visible business content and corrected JSON syntax so site data can load.

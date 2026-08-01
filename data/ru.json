@@ -8,7 +8,6 @@
     "branches_title": "Филиалы",
     "branches": [
         {"address": "Филиал 1, ул. [адрес]", "hours": "Пн-Вс 9:00-18:00", "gis_link": "https://2gis.kz/astana/search/[поиск]"},
-        // Добавьте 7 остальных
         {"address": "Филиал 8, ул. [адрес]", "hours": "Пн-Вс 9:00-18:00", "gis_link": "https://2gis.kz/astana/search/[поиск]"}
     ],
     "calculator_title": "Калькулятор займа",
